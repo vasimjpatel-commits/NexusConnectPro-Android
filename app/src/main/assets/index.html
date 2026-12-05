@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NexusConnect Pro - Chat, Video Call & Live GPS</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,7 +14,30 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { background-color: #0b0f19; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; height: 100dvh; }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background-color: #0b0f19; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; height: 100vh; height: 100dvh; min-height: 0; }
+    button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    main { min-height: 0; }
+    #tab-chat, #tab-video, #tab-map { min-height: 0; min-width: 0; }
+    #chatMessages { min-height: 0; overscroll-behavior: contain; }
+    .app-header { flex: 0 0 auto; flex-wrap: wrap; gap: .65rem; padding-top: max(.6rem, env(safe-area-inset-top)); }
+    .header-brand { flex: 1 1 190px; min-width: 0; }
+    .header-actions { flex: 1 1 100%; display: flex; justify-content: flex-end; gap: .5rem; }
+    .header-actions button { min-height: 40px; }
+    .message-composer { flex: 0 0 auto; padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+    .bottom-nav { flex: 0 0 auto; min-height: 62px; padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+    .bottom-nav button { flex: 1 1 0; min-width: 0; min-height: 48px; justify-content: center; }
+    @media (min-width: 640px) { .app-header { flex-wrap: nowrap; } .header-actions { flex: 0 0 auto; } }
+    @media (max-width: 360px) {
+      .header-brand { flex-basis: 100%; }
+      .header-actions { justify-content: stretch; }
+      .header-actions button { flex: 1 1 0; justify-content: center; }
+      .connection-banner { gap: .5rem; align-items: flex-start; }
+      .connection-banner button { white-space: nowrap; }
+    }
     #map { height: 100%; width: 100%; border-radius: 0.75rem; z-index: 10; }
     .glass { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
     .pulse-ring { animation: pulse 2s infinite; }
@@ -28,13 +51,13 @@
 <body class="flex flex-col h-screen w-screen select-none">
 
   <!-- Top Navigation Bar -->
-  <header class="glass px-4 py-3 flex items-center justify-between border-b border-slate-800 z-30">
-    <div class="flex items-center gap-2.5">
+  <header class="app-header glass px-3 sm:px-4 py-3 flex items-center justify-between border-b border-slate-800 z-30">
+    <div class="header-brand flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
         <i data-lucide="radio" class="w-5 h-5 text-white"></i>
       </div>
       <div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h1 class="font-bold text-base tracking-tight text-white">NexusConnect Pro</h1>
           <span id="statusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Connecting...</span>
         </div>
@@ -42,7 +65,7 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="header-actions flex items-center gap-2">
       <button onclick="copyInviteLink()" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-medium flex items-center gap-1.5 transition">
         <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">WhatsApp Invite</span>
@@ -55,12 +78,12 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 flex overflow-hidden relative">
+  <main class="flex-1 min-h-0 flex overflow-hidden relative">
 
     <!-- Chat View -->
     <section id="tab-chat" class="flex-1 flex flex-col h-full bg-slate-950/60">
       <!-- Friend Connection Banner -->
-      <div class="px-4 py-2 bg-slate-900/90 border-b border-slate-800/80 flex items-center justify-between text-xs">
+      <div class="connection-banner px-3 sm:px-4 py-2 bg-slate-900/90 border-b border-slate-800/80 flex items-center justify-between text-xs">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-ring"></span>
           <span id="connectedPeerLabel" class="text-slate-300">Active Mode: <strong class="text-white">Aarav AI Companion + P2P Ready</strong></span>
@@ -80,7 +103,7 @@
       </div>
 
       <!-- Message Input Bar -->
-      <div class="p-3 glass border-t border-slate-800 flex items-center gap-2">
+      <div class="message-composer p-3 glass border-t border-slate-800 flex items-center gap-2">
         <button onclick="shareLiveLocation()" title="Send Live GPS" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 transition">
           <i data-lucide="navigation" class="w-5 h-5"></i>
         </button>
@@ -148,7 +171,7 @@
   </main>
 
   <!-- Bottom Tab Navigation -->
-  <nav class="glass border-t border-slate-800 px-6 py-2 flex items-center justify-around z-30">
+  <nav class="bottom-nav glass border-t border-slate-800 px-3 sm:px-6 py-2 flex items-center justify-around z-30">
     <button onclick="switchTab('chat')" id="nav-chat" class="flex flex-col items-center gap-1 text-indigo-400 font-semibold text-xs py-1">
       <i data-lucide="message-square" class="w-5 h-5"></i>
       <span>Chat</span>
@@ -185,7 +208,7 @@
   </div>
 
   <script>
-    lucide.createIcons();
+    if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
 
     // State
     let peer = null;
@@ -249,7 +272,12 @@
         const badge = document.getElementById('statusBadge');
         badge.innerText = 'Reconnecting';
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
-        setConnectStatus('Connection service disconnected. Check internet and reload the app.', 'error');
+        setConnectStatus('Connection service disconnected. Attempting to reconnect…', 'error');
+        window.setTimeout(() => {
+          if (peer && !peer.destroyed && !peer.open) {
+            try { peer.reconnect(); } catch (error) { setConnectStatus('Reconnect failed. Check internet and reload the app.', 'error'); }
+          }
+        }, 1200);
       });
 
       peer.on('call', async (call) => {
@@ -405,15 +433,17 @@
     }
 
     async function startVideoCall() {
-      switchTab('video');
-      if (!localStream) await initLocalCamera();
       const targetId = (dataConn && dataConn.peer) || document.getElementById('remotePeerInput').value.trim();
-      if (!targetId) {
-        openConnectModal();
-        return;
-      }
-      const call = peer.call(targetId, localStream);
-      handleCallStream(call);
+      if (!targetId) { openConnectModal(); setConnectStatus("Enter your friend's ID before starting a video call.", 'error'); return; }
+      if (!peer || !peer.open) { alert('Connection service is not ready. Wait until the status says Online Ready.'); return; }
+      if (!localStream) await initLocalCamera();
+      if (!localStream) return;
+      switchTab('video');
+      try {
+        const call = peer.call(targetId, localStream);
+        if (!call) throw new Error('Could not create video call.');
+        handleCallStream(call);
+      } catch (error) { alert(error.message || 'Unable to start video call.'); }
     }
 
     function handleCallStream(call) {
@@ -443,7 +473,11 @@
 
     // Map & Live GPS
     function initMap() {
-      if (map) return;
+      if (map) { setTimeout(() => map.invalidateSize(), 100); return; }
+      if (!window.L) {
+        document.getElementById('gpsCoordsText').textContent = 'Map library unavailable. Check internet and reload.';
+        return;
+      }
       map = L.map('map').setView([myCoords.lat, myCoords.lng], 13);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
@@ -452,17 +486,15 @@
     }
 
     function shareLiveLocation() {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            myCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            broadcastCoords();
-          },
-          () => broadcastCoords()
-        );
-      } else {
-        broadcastCoords();
-      }
+      if (!navigator.geolocation) { alert('Location is not supported on this device.'); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { myCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; broadcastCoords(); },
+        (error) => {
+          const reasons = { 1: 'Location permission denied. Allow location access for NexusConnect Pro.', 2: 'Location is currently unavailable.', 3: 'Location request timed out.' };
+          alert(reasons[error.code] || 'Unable to get your location.');
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+      );
     }
 
     function broadcastCoords() {
