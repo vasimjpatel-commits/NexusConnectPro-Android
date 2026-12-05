@@ -22,7 +22,10 @@
     button:disabled { opacity: .55; cursor: not-allowed; }
     main { min-height: 0; }
     #tab-chat, #tab-video, #tab-map { min-height: 0; min-width: 0; }
-    #chatMessages { min-height: 0; overscroll-behavior: contain; }
+    #chatMessages { min-height: 0; overscroll-behavior: contain; overflow-wrap: anywhere; }
+    .message-composer input { min-width: 0; }
+    .bottom-nav button { display: flex; align-items: center; }
+    @media (max-height: 560px) { .app-header { padding-top: .35rem; padding-bottom: .35rem; } .bottom-nav { min-height: 54px; } .bottom-nav button { min-height: 42px; } }
     .app-header { flex: 0 0 auto; flex-wrap: wrap; gap: .65rem; padding-top: max(.6rem, env(safe-area-inset-top)); }
     .header-brand { flex: 1 1 190px; min-width: 0; }
     .header-actions { flex: 1 1 100%; display: flex; justify-content: flex-end; gap: .5rem; }
@@ -395,11 +398,20 @@
         isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-slate-800 text-slate-100 border border-slate-700 rounded-bl-none'
       }`;
 
-      let inner = `<div class="text-[10px] opacity-70 mb-0.5 font-semibold">${sender}</div><div>${text}</div>`;
+      const senderLabel = document.createElement('div');
+      senderLabel.className = 'text-[10px] opacity-70 mb-0.5 font-semibold';
+      senderLabel.textContent = String(sender);
+      const messageText = document.createElement('div');
+      messageText.textContent = String(text);
+      bubble.append(senderLabel, messageText);
       if (gpsData) {
-        inner += `<button onclick="switchTab('map')" class="mt-2 px-2.5 py-1 rounded-lg bg-black/30 text-cyan-300 text-xs flex items-center gap-1">Open on Live Map</button>`;
+        const mapButton = document.createElement('button');
+        mapButton.type = 'button';
+        mapButton.className = 'mt-2 px-2.5 py-1 rounded-lg bg-black/30 text-cyan-300 text-xs flex items-center gap-1';
+        mapButton.textContent = 'Open on Live Map';
+        mapButton.addEventListener('click', () => switchTab('map'));
+        bubble.appendChild(mapButton);
       }
-      bubble.innerHTML = inner;
       wrap.appendChild(bubble);
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
@@ -409,16 +421,16 @@
       const input = document.getElementById('msgInput');
       const text = input.value.trim();
       if (!text) return;
-      input.value = '';
-      appendMessage('You', text, true);
-
-      if (dataConn && dataConn.open) {
+      if (!dataConn || !dataConn.open) {
+        setConnectStatus('Message not sent: connect to a friend first.', 'error');
+        return;
+      }
+      try {
         dataConn.send({ type: 'chat', text });
-      } else {
-        // Smart AI Companion fallback when testing solo
-        setTimeout(() => {
-          appendMessage('Aarav (Smart Companion)', `Got your message: "${text}"! Share your ID (${myPeerId}) with a friend to chat P2P, or tap "Share GPS" to test the live radar map.`, false);
-        }, 700);
+        input.value = '';
+        appendMessage('You', text, true);
+      } catch (error) {
+        setConnectStatus('Message could not be sent. Check the connection and retry.', 'error');
       }
     }
 
@@ -511,6 +523,7 @@
 
     function updateFriendMapMarker(lat, lng) {
       initMap();
+      if (!map || !window.L) return;
       if (!friendMarker) {
         friendMarker = L.marker([lat, lng]).addTo(map).bindPopup('Friend Live Location').openPopup();
       } else {
