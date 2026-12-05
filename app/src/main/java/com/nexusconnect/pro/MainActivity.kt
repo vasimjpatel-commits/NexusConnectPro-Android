@@ -80,6 +80,11 @@ class MainActivity : Activity() {
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
+                val requestOrigin = request.origin
+                if (requestOrigin.scheme != "https" || requestOrigin.host != "appassets.androidplatform.net") {
+                    request.deny()
+                    return
+                }
                 val resources = request.resources
                 val needsCameraOrMic = resources.any {
                     it == PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
@@ -104,6 +109,11 @@ class MainActivity : Activity() {
                 origin: String,
                 callback: GeolocationPermissions.Callback
             ) {
+                val geoUri = Uri.parse(origin)
+                if (geoUri.scheme != "https" || geoUri.host != "appassets.androidplatform.net") {
+                    callback.invoke(origin, false, false)
+                    return
+                }
                 pendingGeoOrigin = origin
                 pendingGeoCallback = callback
                 val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
