@@ -219,7 +219,10 @@
     let connectTimeout = null;
     let currentCall = null;
     let localStream = null;
-    let myPeerId = 'nexus-' + Math.floor(1000 + Math.random() * 9000);
+    const generatedPeerSuffix = (window.crypto && typeof window.crypto.randomUUID === 'function')
+      ? window.crypto.randomUUID().replace(/-/g, '')
+      : (Math.random().toString(36).slice(2) + Date.now().toString(36));
+    let myPeerId = 'nexus-' + generatedPeerSuffix;
     let map = null;
     let myMarker = null;
     let friendMarker = null;
