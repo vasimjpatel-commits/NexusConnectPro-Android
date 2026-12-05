@@ -1,34 +1,22 @@
-# NexusConnect Pro — Android Studio Project
+# NexusConnect Pro
 
-This project wraps the NexusConnect-Pro HTML app (chat, video call & live GPS) inside an Android WebView with proper runtime permissions for camera, microphone and location.
+A redesigned P2P chat, video, and live-location Android WebView application.
 
-## Project is complete and ready to open
+## Redesign branch
 
-- `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`
-- `app/build.gradle.kts`
-- `app/src/main/AndroidManifest.xml`
-- `app/src/main/java/com/nexusconnect/pro/MainActivity.kt`
-- `app/src/main/assets/index.html`  ← full web app
-- `NexusConnectPro-Android-Studio-Project.zip` (original package)
+This update introduces a modern messaging-style interface with:
 
-## How to build the APK
+- Conversation list and chat composer
+- PeerJS P2P connections
+- Video calling with mute and hang-up controls
+- Local and friend live-location map views
+- Responsive mobile layout
+- Camera, microphone, location, and WebView lifecycle improvements
 
-1. Clone this repository (or download the ZIP).
-2. Open **Android Studio** → **Open** → select the folder that contains `settings.gradle.kts`.
-3. Let Gradle sync. Install Android SDK Platform 35 if prompted.
-4. Build → Build Bundle(s) / APK(s) → **Build APK(s)**.
-5. The debug APK is created at:
-   `app/build/outputs/apk/debug/app-debug.apk`
-6. Copy the APK to your phone and install it (allow installation from that source).
+## Build
 
-## Requirements
-- Android 7.0 (API 24) or newer
-- Internet connection (Tailwind, Leaflet, PeerJS, Lucide load from CDNs)
-- Grant Camera, Microphone and Location when the app asks
+Open the repository in Android Studio, allow Gradle sync, then build the debug APK.
 
-## Notes
-- This is a WebView wrapper, not a full native rewrite.
-- Peer-to-peer features use PeerJS public signaling.
-- Test thoroughly on your target device (especially battery / background restrictions on OPPO / ColorOS).
-
-**Repo**: https://github.com/vasimjpatel-commits/NexusConnectPro-Android
+```bash
+./gradlew assembleDebug
+```
