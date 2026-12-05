@@ -25,5 +25,5 @@ android {
 }
 
 dependencies {
-    // Minimal - pure Activity + WebView
+    implementation("androidx.webkit:webkit:1.14.0")
 }
