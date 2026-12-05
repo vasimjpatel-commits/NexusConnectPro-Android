@@ -13,6 +13,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.view.ViewGroup
+import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -40,11 +41,22 @@ class MainActivity : Activity() {
         webView.settings.mediaPlaybackRequiresUserGesture = false
         webView.settings.javaScriptCanOpenWindowsAutomatically = true
         webView.settings.setSupportMultipleWindows(true)
-        webView.settings.allowFileAccess = true
-        webView.settings.allowContentAccess = true
+        webView.settings.allowFileAccess = false
+        webView.settings.allowContentAccess = false
         webView.settings.setGeolocationEnabled(true)
+        webView.settings.setSupportMultipleWindows(false)
+
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
 
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest
+            ): android.webkit.WebResourceResponse? {
+                return assetLoader.shouldInterceptRequest(request.url)
+            }
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest
@@ -68,6 +80,11 @@ class MainActivity : Activity() {
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
+                val requestOrigin = request.origin
+                if (requestOrigin.scheme != "https" || requestOrigin.host != "appassets.androidplatform.net") {
+                    request.deny()
+                    return
+                }
                 val resources = request.resources
                 val needsCameraOrMic = resources.any {
                     it == PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
@@ -92,6 +109,11 @@ class MainActivity : Activity() {
                 origin: String,
                 callback: GeolocationPermissions.Callback
             ) {
+                val geoUri = Uri.parse(origin)
+                if (geoUri.scheme != "https" || geoUri.host != "appassets.androidplatform.net") {
+                    callback.invoke(origin, false, false)
+                    return
+                }
                 pendingGeoOrigin = origin
                 pendingGeoCallback = callback
                 val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -125,7 +147,7 @@ class MainActivity : Activity() {
             }
         }
 
-        webView.loadUrl("file:///android_asset/index.html")
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
     }
 
     private fun openExternal(uri: Uri) {
